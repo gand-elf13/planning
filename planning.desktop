@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Planning
+Comment=Planification de tâches par période (compatible Focus To-Do)
+Exec=planning
+Icon=planning
+Terminal=false
+Categories=Office;ProjectManagement;Calendar;
+Keywords=planning;tasks;todo;calendar;
+StartupWMClass=planning

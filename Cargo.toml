@@ -1,0 +1,18 @@
+[package]
+name = "planning"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Local-first planning app with optional Focus To-Do sync"
+publish = false
+
+[dependencies]
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "x11", "wayland", "default_fonts", "clipboard"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.154"
+jiff = { version = "0.2.38", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
