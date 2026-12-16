@@ -78,6 +78,13 @@ fn server_base(server: &str) -> String {
     s
 }
 
+fn curl_command() -> Command {
+    #[cfg(windows)]
+    { Command::new("curl.exe") }
+    #[cfg(not(windows))]
+    { Command::new("curl") }
+}
+
 fn curl_post(server: &str, path: &str, form: &[(&str, String)], cookie_path: &Path) -> Result<String, SyncError> {
     let url = format!("{}{}", server_base(server), path);
     let mut body = String::new();
@@ -89,7 +96,7 @@ fn curl_post(server: &str, path: &str, form: &[(&str, String)], cookie_path: &Pa
     }
     let tmp_body = cookie_path.with_extension("body.tmp");
     std::fs::write(&tmp_body, &body)?;
-    let out = Command::new("curl")
+    let out = curl_command()
         .arg("-sS")
         .arg("--max-time").arg("60")
         .arg("-X").arg("POST")

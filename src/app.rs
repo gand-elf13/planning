@@ -8,6 +8,8 @@ use crate::sync;
 use crate::timeutil;
 use crate::export::{self, ExportContext};
 
+const CALENDAR_SCROLL_SPEED: f32 = 8.0;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Page { Plannings, Planning, Tasks, Sync, Settings }
 
@@ -580,7 +582,7 @@ impl PlanningApp {
                         let dy = ui.input(|i| i.smooth_scroll_delta.y);
                         let dx = ui.input(|i| i.smooth_scroll_delta.x);
                         if dy.abs() > 0.0 && dx.abs() == 0.0 {
-                            self.cal_scroll_x = (self.cal_scroll_x - dy * 4.0).max(0.0);
+                            self.cal_scroll_x = (self.cal_scroll_x - dy * CALENDAR_SCROLL_SPEED).max(0.0);
                             ui.ctx().request_repaint();
                         }
                     }

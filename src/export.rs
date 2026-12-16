@@ -267,13 +267,22 @@ pub fn export_pdf(ctx: &ExportContext, path: &Path) -> Result<(), String> {
     let html_path = path.with_extension("html");
     export_html(ctx, &html_path).map_err(|e| e.to_string())?;
     let html_url = format!("file://{}", html_path.display());
-    let candidates: &[(&str, &[&str])] = &[
-        ("chromium", &["--headless=new", "--disable-gpu", "--print-to-pdf=" , "--no-pdf-header-footer", ""]),
-        ("chromium-browser", &["--headless=new", "--disable-gpu", "--print-to-pdf=" , "--no-pdf-header-footer", ""]),
-        ("google-chrome-stable", &["--headless=new", "--disable-gpu", "--print-to-pdf=" , "--no-pdf-header-footer", ""]),
-        ("brave", &["--headless=new", "--disable-gpu", "--print-to-pdf=" , "--no-pdf-header-footer", ""]),
+    #[cfg(windows)]
+    let candidates: &[&str] = &[
+        "chrome.exe",
+        "msedge.exe",
+        "chromium.exe",
+        "brave.exe",
+        "google-chrome.exe",
     ];
-    for (bin, _) in candidates {
+    #[cfg(not(windows))]
+    let candidates: &[&str] = &[
+        "chromium",
+        "chromium-browser",
+        "google-chrome-stable",
+        "brave",
+    ];
+    for bin in candidates {
         let out = std::process::Command::new(bin)
             .arg("--headless=new")
             .arg("--disable-gpu")
@@ -289,7 +298,11 @@ pub fn export_pdf(ctx: &ExportContext, path: &Path) -> Result<(), String> {
         }
     }
     // fallback: try wkhtmltopdf
-    let out = std::process::Command::new("wkhtmltopdf")
+    #[cfg(windows)]
+    let wkhtmltopdf = "wkhtmltopdf.exe";
+    #[cfg(not(windows))]
+    let wkhtmltopdf = "wkhtmltopdf";
+    let out = std::process::Command::new(wkhtmltopdf)
         .arg("-O").arg("Landscape")
         .arg(html_path.as_os_str())
         .arg(path.as_os_str())

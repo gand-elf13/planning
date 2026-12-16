@@ -17,10 +17,7 @@ pub struct Paths {
 
 impl Paths {
     pub fn discover() -> Self {
-        let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
-        let config_home = abs_env("XDG_CONFIG_HOME").unwrap_or_else(|| home.join(".config"));
-        let data_home = abs_env("XDG_DATA_HOME").unwrap_or_else(|| home.join(".local/share"));
-        let state_home = abs_env("XDG_STATE_HOME").unwrap_or_else(|| home.join(".local/state"));
+        let (config_home, data_home, state_home) = platform_homes();
         let config_dir = config_home.join("planning");
         let data_dir = data_home.join("planning");
         let state_dir = state_home.join("planning");
@@ -46,6 +43,34 @@ impl Paths {
         }
         Ok(())
     }
+}
+
+fn home_dir() -> PathBuf {
+    std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+#[cfg(windows)]
+fn platform_homes() -> (PathBuf, PathBuf, PathBuf) {
+    let home = home_dir();
+    let local = std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home.join("AppData/Local"));
+    let roaming = std::env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home.join("AppData/Roaming"));
+    (roaming, local.clone(), local)
+}
+
+#[cfg(not(windows))]
+fn platform_homes() -> (PathBuf, PathBuf, PathBuf) {
+    let home = home_dir();
+    let config = abs_env("XDG_CONFIG_HOME").unwrap_or_else(|| home.join(".config"));
+    let data = abs_env("XDG_DATA_HOME").unwrap_or_else(|| home.join(".local/share"));
+    let state = abs_env("XDG_STATE_HOME").unwrap_or_else(|| home.join(".local/state"));
+    (config, data, state)
 }
 
 fn abs_env(key: &str) -> Option<PathBuf> {

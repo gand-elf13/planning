@@ -35,6 +35,30 @@ install -Dm644 planning.desktop ~/.local/share/applications/planning.desktop
 update-desktop-database ~/.local/share/applications 2>/dev/null || true
 ```
 
+## Builds CI (GitHub Actions)
+
+Le CI GitHub construit automatiquement deux archives :
+
+- `planning-linux-x86_64.tar.gz` (binaire Linux + documentation + icône + fichier `.desktop`)
+- `planning-windows-x86_64.zip` (binaire MSVC x86_64 + documentation + icône)
+
+Déclenchement :
+
+- sur chaque push sur `main`,
+- sur chaque pull request,
+- sur les tags `v*`,
+- et manuellement via l’onglet **Actions** → **Build releases** → **Run workflow**.
+
+Les artifacts sont téléchargeables depuis l’exécution du workflow. Les tags `v*` publient les deux archives dans une release GitHub.
+
+Sur Windows, les données sont stockées dans :
+
+- Config : `%APPDATA%\planning`
+- Données : `%LOCALAPPDATA%\planning`
+- État sync : `%LOCALAPPDATA%\planning\state\sync`
+
+La synchronisation nécessite `curl.exe` dans le `PATH` (présent par défaut sur Windows 10/11).
+
 ## Chemins XDG
 
 - Config : `~/.config/planning/config`
